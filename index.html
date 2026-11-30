@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#b5121b">
+<title>Buniyadi News Maker</title><link rel="manifest" href="manifest.json">
+<style>
+:root{--red:#c51620;--dark:#101114;--panel:#1b1d22;--muted:#aeb2ba}*{box-sizing:border-box}body{margin:0;background:#0c0d10;color:#fff;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}header{display:flex;align-items:center;justify-content:center;padding:10px 16px;background:#08090c;border-bottom:2px solid var(--red);position:sticky;top:0;z-index:4}header img{display:block;width:min(100%,420px);height:auto;max-height:190px;object-fit:contain}header .brand{width:100%;display:flex;justify-content:center}.wrap{max-width:900px;margin:auto;padding:14px}.card{background:var(--panel);border:1px solid #30333a;border-radius:15px;padding:14px;margin:12px 0}.hero{background:linear-gradient(135deg,#39080c,#17181d 65%);border:1px solid #702027}.hero h1{font-size:22px;margin:0 0 6px}.muted{color:var(--muted);font-size:13px}.btn{background:var(--red);border:0;color:white;padding:12px 15px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}.btn.secondary{background:#30343c}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.template{background:#252830;border:1px solid #454953;border-radius:12px;padding:14px;min-height:92px;text-align:left;color:#fff;cursor:pointer}.template.active{border:2px solid #ff454f;background:#39171b}.template strong{display:block;margin-bottom:4px}.field{margin:10px 0}.field label{display:block;font-size:13px;color:#ddd;margin-bottom:6px}input,textarea,select{width:100%;background:#101216;color:#fff;border:1px solid #454953;border-radius:9px;padding:11px;font:inherit}textarea{min-height:65px;resize:vertical}.preview{background:#050505;border-radius:12px;overflow:hidden;max-width:360px;margin:10px auto;border:1px solid #414141}.preview canvas{display:block;width:100%;height:auto}.actions{display:flex;gap:8px;flex-wrap:wrap}.status{font-size:12px;color:#bfc4ce;margin-top:8px}.tabs{display:flex;gap:8px;overflow:auto}.pill{padding:8px 12px;border-radius:30px;background:#292c33;font-size:12px;white-space:nowrap}.pill.on{background:#a91620}.hidden{display:none}footer{text-align:center;color:#9297a1;font-size:12px;padding:20px}
+</style></head><body>
+<header><div class="brand"><img src="logo.png" alt="बुनियादी TV का पूरा लोगो"></div></header>
+<main class="wrap">
+<section class="card hero"><h1>अपनी खबर, अपना न्यूज़ वीडियो</h1><div class="muted">फोटो या वीडियो चुनें, हिंदी हेडलाइन लिखें और अपना न्यूज़ फ्रेम तैयार करें।</div><p><button class="btn" onclick="document.getElementById('media').click()">＋ नई न्यूज़ बनाएं</button></p></section>
+<section class="card"><h3>1. न्यूज़ टेम्पलेट चुनें</h3><div class="grid" id="templates"><button class="template active" data-kind="breaking"><strong>🔴 Breaking News</strong><span class="muted">रेड-ब्लैक ब्रेकिंग फ्रेम</span></button><button class="template" data-kind="reporter"><strong>🎤 Reporter News</strong><span class="muted">रिपोर्टर वीडियो फ्रेम</span></button><button class="template" data-kind="political"><strong>🏛️ Political News</strong><span class="muted">राजनीतिक खबरें</span></button><button class="template" data-kind="headline"><strong>📰 Headline News</strong><span class="muted">हेडलाइन और टिकर</span></button></div></section>
+<section class="card"><h3>2. अपना वीडियो या फोटो लगाएं</h3><input id="media" type="file" accept="video/*,image/*"><div class="status" id="mediaStatus">अभी कोई मीडिया चुना नहीं गया।</div></section>
+<section class="card"><h3>3. खबर की जानकारी</h3><div class="field"><label>हिंदी हेडलाइन</label><textarea id="headline" placeholder="यहां खबर की हेडलाइन लिखें">बड़ी खबर | बुनियादी TV</textarea></div><div class="field"><label>नीचे चलने वाला न्यूज़ टिकर</label><input id="ticker" value="बुनियादी TV — सच के साथ, आपके साथ।"></div><div class="field"><label>रिपोर्टर का नाम</label><input id="reporter" value="रिपोर्टर: कृष्ण कुमार | बुनियादी TV"></div><div class="field"><label>वीडियो अनुपात</label><select id="ratio"><option value="9:16">9:16 — Shorts / Reels</option><option value="16:9">16:9 — YouTube</option><option value="4:5">4:5 — Facebook / Instagram</option></select></div><div class="field"><label><input id="watermark" type="checkbox" checked style="width:auto"> वीडियो पर बुनियादी TV लोगो लगाएं</label></div></section>
+<section class="card"><h3>4. वीडियो प्रीव्यू</h3><div class="preview"><canvas id="canvas" width="720" height="1280"></canvas></div><div class="actions"><button class="btn secondary" id="previewBtn">प्रीव्यू अपडेट करें</button><button class="btn" id="exportBtn">वीडियो तैयार करें (1080p)</button></div><div class="status" id="status">वीडियो की पूरी अवधि और मूल आवाज सहित WebM एक्सपोर्ट। फोटो के लिए 10 सेकंड का वीडियो।</div><video id="sourceVideo" class="hidden" playsinline preload="auto"></video></section>
+<section class="card"><h3>अकाउंट / प्रोजेक्ट</h3><div class="muted">यह शुरुआती परीक्षण संस्करण है। प्रोजेक्ट फिलहाल इसी डिवाइस के ब्राउज़र में रहेगा। ऑनलाइन OTP लॉगिन और क्लाउड सेविंग अगले विकास चरण में जोड़े जाएंगे।</div></section>
+</main><footer>Buniyadi News Maker • प्रारंभिक मोबाइल वेब ऐप</footer>
+<script>
+const $=id=>document.getElementById(id);let kind='breaking',mediaUrl='',mediaType='',recorder,chunks=[];const canvas=$('canvas'),ctx=canvas.getContext('2d');const logoImage=new Image();logoImage.src='logo.png';logoImage.onload=()=>draw();
+document.querySelectorAll('.template').forEach(b=>b.onclick=()=>{document.querySelectorAll('.template').forEach(x=>x.classList.remove('active'));b.classList.add('active');kind=b.dataset.kind;draw()});
+$('ratio').onchange=()=>{let r=$('ratio').value;canvas.width=r==='16:9'?1920:r==='4:5'?1080:1080;canvas.height=r==='16:9'?1080:r==='4:5'?1350:1920;draw()};
+$('media').onchange=e=>{let f=e.target.files[0];if(!f)return;if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=URL.createObjectURL(f);mediaType=f.type;window.still=null;const v=$('sourceVideo');v.pause();v.removeAttribute('src');v.load();if(f.type.startsWith('video')){v.loop=false;v.muted=false;v.src=mediaUrl;v.onloadedmetadata=()=>{$('mediaStatus').textContent='वीडियो चुना गया: '+f.name+' | अवधि: '+formatTime(v.duration)+' | आवाज सहित';};v.onloadeddata=()=>draw();v.load();}else{let im=new Image();im.onload=()=>{window.still=im;$('mediaStatus').textContent='फोटो चुनी गई: '+f.name;draw()};im.onerror=()=>{$('mediaStatus').textContent='फोटो खुल नहीं पाई। दूसरी फाइल चुनें।'};im.src=mediaUrl;}};
+['headline','ticker','reporter','watermark'].forEach(id=>$(id).addEventListener('input',draw));$('sourceVideo').addEventListener('timeupdate',draw);$('sourceVideo').addEventListener('seeked',draw);
+function formatTime(t){if(!Number.isFinite(t))return '—';let m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')}
+function fitMedia(){let v=$('sourceVideo'),im=window.still,w=canvas.width,h=canvas.height,src=v.readyState>=2?v:im;if(!src)return;let sw=src.videoWidth||src.width,sh=src.videoHeight||src.height;if(!sw||!sh)return;let scale=Math.max(w/sw,h/sh),dw=sw*scale,dh=sh*scale;ctx.drawImage(src,(w-dw)/2,(h-dh)/2,dw,dh)}
+function draw(){let w=canvas.width,h=canvas.height;ctx.fillStyle='#08090c';ctx.fillRect(0,0,w,h);fitMedia();let s=w/720;ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(0,0,w,h);ctx.fillStyle='#c51620';ctx.fillRect(0,0,w,82*s);ctx.fillStyle='#fff';ctx.font=`bold ${27*s}px sans-serif`;ctx.fillText('BUNIYADI TV',24*s,52*s);ctx.fillStyle='#fff';ctx.font=`bold ${18*s}px sans-serif`;ctx.textAlign='right';ctx.fillText('DIGITAL',w-22*s,51*s);ctx.textAlign='left';
+let barY=h-245*s;ctx.fillStyle=kind==='headline'?'#111':'#b70f1b';ctx.fillRect(0,barY,w,130*s);ctx.fillStyle='#fff';ctx.font=`bold ${31*s}px sans-serif`;wrapText($('headline').value||'बड़ी खबर',24*s,barY+48*s,w-48*s,40*s,3);ctx.fillStyle='#090a0d';ctx.fillRect(0,h-115*s,w,60*s);ctx.fillStyle='#ffdf36';ctx.font=`bold ${20*s}px sans-serif`;ctx.fillText($('ticker').value||'',18*s,h-77*s, w-36*s);ctx.fillStyle='#fff';ctx.font=`${16*s}px sans-serif`;ctx.fillText($('reporter').value||'',20*s,h-24*s,w-40*s);
+if($('watermark').checked){if(logoImage.complete&&logoImage.naturalWidth){let lw=w*.27,lh=lw*logoImage.naturalHeight/logoImage.naturalWidth;ctx.globalAlpha=.92;ctx.drawImage(logoImage,w-lw-15*s,95*s,lw,lh);ctx.globalAlpha=1;}}if(kind==='breaking'){ctx.fillStyle='#f3d52b';ctx.fillRect(0,82*s,210*s,37*s);ctx.fillStyle='#111';ctx.font=`bold ${18*s}px sans-serif`;ctx.fillText('BREAKING NEWS',12*s,108*s)}}
+function wrapText(t,x,y,maxWidth,lineH,maxLines){let words=t.split(' '),line='',n=0;for(let word of words){let test=line+word+' ';if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y);line=word+' ';y+=lineH;n++;if(n>=maxLines-1)break}else line=test}ctx.fillText(line,x,y)}
+$('previewBtn').onclick=draw;
+let renderFrame=0,sharedAudioContext=null,sharedAudioSource=null,sharedAudioDestination=null;
+function stopRenderLoop(){if(renderFrame)cancelAnimationFrame(renderFrame);renderFrame=0;}
+function renderLoop(){draw();renderFrame=requestAnimationFrame(renderLoop);}
+$('exportBtn').onclick=async()=>{
+  if(!mediaUrl){$('status').textContent='पहले पूरी वीडियो या फोटो चुनें।';return}
+  if(!canvas.captureStream||!window.MediaRecorder){$('status').textContent='इस ब्राउज़र में वीडियो एक्सपोर्ट सपोर्ट उपलब्ध नहीं है। Chrome के नए संस्करण में खोलें।';return}
+  const v=$('sourceVideo');
+  if(mediaType.startsWith('video') && (!Number.isFinite(v.duration)||v.duration<=0)){$('status').textContent='वीडियो अभी पूरी तरह लोड नहीं हुई। कुछ सेकंड बाद फिर कोशिश करें।';return}
+  const oldW=canvas.width,oldH=canvas.height;
+  try{
+    const r=$('ratio').value;
+    canvas.width=r==='16:9'?1920:r==='4:5'?1080:1080;
+    canvas.height=r==='16:9'?1080:r==='4:5'?1350:1920;
+    draw();
+    const stream=canvas.captureStream(30);
+    let audioContext=null;
+    if(mediaType.startsWith('video')){
+      v.pause();v.muted=false;v.volume=1;
+      v.currentTime=0;
+      await new Promise(resolve=>{if(v.readyState>=2)resolve();else v.addEventListener('loadeddata',resolve,{once:true});});
+      // Route the original clip audio into the export stream as well as the phone speaker.
+      try{
+        const AC=window.AudioContext||window.webkitAudioContext;
+        if(AC){
+          if(!sharedAudioContext){
+            sharedAudioContext=new AC();
+            sharedAudioSource=sharedAudioContext.createMediaElementSource(v);
+            sharedAudioDestination=sharedAudioContext.createMediaStreamDestination();
+            sharedAudioSource.connect(sharedAudioContext.destination);
+            sharedAudioSource.connect(sharedAudioDestination);
+          }
+          audioContext=sharedAudioContext;
+          sharedAudioDestination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+          await audioContext.resume();
+        }
+      }catch(audioErr){
+        // Fallback for browsers that expose media-element captureStream instead.
+        try{const captured=v.captureStream?v.captureStream():null;if(captured)captured.getAudioTracks().forEach(t=>stream.addTrack(t));}catch(_e){}
+      }
+    }
+    const mimeCandidates=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    const mime=mimeCandidates.find(t=>MediaRecorder.isTypeSupported(t))||'';
+    recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+    chunks=[];
+    let finished=false;
+    const finish=()=>{if(!finished&&recorder&&recorder.state==='recording'){finished=true;recorder.stop();}};
+    recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    recorder.onerror=e=>{$('status').textContent='वीडियो रिकॉर्डिंग में समस्या आई: '+(e.error?.message||'अज्ञात त्रुटि');};
+    recorder.onstop=()=>{
+      stopRenderLoop();
+      const actualType=recorder.mimeType||'video/webm';
+      const blob=new Blob(chunks,{type:actualType});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download='buniyadi-news-video.webm';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      stream.getTracks().forEach(t=>t.stop());
+
+      canvas.width=oldW;canvas.height=oldH;draw();
+      $('status').textContent='पूरी वीडियो एक्सपोर्ट हो गई ('+formatTime(mediaType.startsWith('video')?v.duration:10)+')। WebM फाइल डाउनलोड हुई है।';
+      $('exportBtn').disabled=false;$('exportBtn').textContent='वीडियो फिर से तैयार करें';
+    };
+    recorder.start(1000);
+    $('exportBtn').disabled=true;$('exportBtn').textContent='वीडियो बन रही है…';
+    $('status').textContent=mediaType.startsWith('video')?'पूरी वीडियो आवाज सहित एक्सपोर्ट हो रही है: 0:00 / '+formatTime(v.duration):'फोटो से 10 सेकंड का वीडियो बनाया जा रहा है…';
+    renderLoop();
+    if(mediaType.startsWith('video')){
+      v.onended=finish;
+      v.ontimeupdate=()=>{$('status').textContent='वीडियो एक्सपोर्ट हो रही है: '+formatTime(v.currentTime)+' / '+formatTime(v.duration);};
+      await v.play();
+      // A safety stop only if the browser fails to fire the ended event.
+      const expectedMs=(v.duration+8)*1000;
+      setTimeout(()=>{if(recorder&&recorder.state==='recording'&&v.ended)finish();},expectedMs);
+    }else{
+      setTimeout(finish,10000);
+    }
+  }catch(e){
+    stopRenderLoop();
+    try{if(recorder&&recorder.state==='recording')recorder.stop()}catch(_){}
+    canvas.width=oldW;canvas.height=oldH;draw();
+    $('status').textContent='एक्सपोर्ट नहीं हो पाया: '+(e.message||e);
+    $('exportBtn').disabled=false;$('exportBtn').textContent='वीडियो तैयार करें';
+  }
+};
+draw();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
